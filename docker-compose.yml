@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  job-agent:
+    build: .
+    container_name: ai-job-agent
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - HEADLESS=${HEADLESS:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - MAX_JOBS_PER_PLATFORM=${MAX_JOBS_PER_PLATFORM:-10}
+      - APPLICATION_DELAY_SECONDS=${APPLICATION_DELAY_SECONDS:-3}
+    volumes:
+      - ./logs:/app/logs
+      - ./output:/app/output
+      - ./uploads:/app/uploads
+      # Mount X11 socket for GUI browser (non-headless mode on Linux)
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - HEADLESS=${HEADLESS:-false}
+    network_mode: host   # Required for X11 display passthrough on Linux
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
